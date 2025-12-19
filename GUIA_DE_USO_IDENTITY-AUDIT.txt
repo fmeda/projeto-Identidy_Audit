@@ -1,0 +1,215 @@
+====================================================================
+IDENTITY-AUDIT — GUIA DE USO OPERACIONAL
+Identity Threat Monitoring Sensor
+====================================================================
+
+1. VISÃO GERAL
+--------------------------------------------------------------------
+O identity-audit é uma ferramenta de auditoria contínua de identidades
+e acessos, projetada para operar em ambientes de produção de forma
+SEGURA, PREVISÍVEL e READ-ONLY.
+
+O foco da ferramenta é detectar:
+- Criação de usuários
+- Elevação de privilégios
+- Uso suspeito de identidades
+- Desvio de comportamento em relação ao baseline
+- Falhas operacionais do próprio sistema
+
+IMPORTANTE:
+- O identity-audit NÃO modifica o sistema
+- O identity-audit NÃO armazena credenciais
+- O identity-audit NÃO executa ações de remediação
+- O identity-audit é seguro para execução em produção
+
+
+2. PRÉ-REQUISITOS
+--------------------------------------------------------------------
+Antes de utilizar o identity-audit, verifique:
+
+- Sistema operacional Linux
+- Python 3.9 ou superior
+- Acesso de leitura aos logs de autenticação
+  (exemplo: /var/log/auth.log)
+- Dependência instalada:
+    pip install pyyaml
+
+RECOMENDAÇÃO:
+Executar preferencialmente em:
+- Bastion hosts
+- Jump servers
+- Servidores críticos
+- Ambientes monitorados por SOC
+
+
+3. ESTRUTURA DO PROJETO
+--------------------------------------------------------------------
+identity-audit/
+├── bin/            -> Executável principal
+├── cli/            -> Interface de linha de comando
+├── core/           -> Control Plane e lifecycle
+├── collectors/     -> Coleta de eventos (read-only)
+├── analyzer/       -> Análise e risco de identidade
+├── integrity/      -> Integridade e cadeia de hash
+├── reporting/      -> Relatórios e saídas
+├── config/         -> Arquivos de configuração
+└── docs/           -> Documentação
+
+
+4. CONCEITO DE USO
+--------------------------------------------------------------------
+O uso do identity-audit segue SEMPRE este fluxo:
+
+1. Ler a ajuda (help)
+2. Validar o ambiente (validate)
+3. Verificar saúde do sistema (status / report)
+4. Executar monitoramento (run)
+5. Analisar eventos / relatórios
+
+PULAR ETAPAS NÃO É RECOMENDADO EM PRODUÇÃO.
+
+
+5. COMANDO HELP (OBRIGATÓRIO)
+--------------------------------------------------------------------
+Sempre utilize o help antes da execução.
+
+Comando:
+  identity-audit help
+
+Este comando:
+- Mostra todas as opções disponíveis
+- Explica o comportamento da ferramenta
+- Evita execução incorreta em produção
+
+OBSERVAÇÃO:
+Se o identity-audit for executado sem argumentos,
+o help será exibido automaticamente e a execução será abortada.
+
+
+6. VALIDAÇÃO DO AMBIENTE
+--------------------------------------------------------------------
+Antes de executar o monitoramento, valide o ambiente.
+
+Comando:
+  identity-audit validate --config config/config.yaml
+
+O que este comando verifica:
+- Arquivo de configuração
+- Estrutura mínima obrigatória
+- Permissões de leitura
+- Dependências necessárias
+
+Resultado esperado:
+  "Configuration and environment OK"
+
+Se houver erro, a ferramenta informará:
+- O que falhou
+- Por que falhou
+- Como corrigir
+
+
+7. VERIFICAÇÃO DE STATUS
+--------------------------------------------------------------------
+Para verificar a saúde do sistema:
+
+Comando:
+  identity-audit status --config config/config.yaml
+
+Este comando mostra:
+- Status dos coletores
+- Status do analisador
+- Integridade da cadeia de eventos
+- Uso aproximado de CPU e memória
+
+Uso recomendado:
+- Antes do run
+- Durante troubleshooting
+- Em auditorias operacionais
+
+
+8. RELATÓRIO DE FALHAS E SAÚDE
+--------------------------------------------------------------------
+Para gerar um relatório estruturado do sistema:
+
+Comando:
+  identity-audit report --config config/config.yaml
+
+O relatório informa:
+- Falhas críticas
+- Avisos operacionais
+- Impacto das falhas
+- Ações recomendadas para correção
+
+Modo JSON (SIEM / Auditoria):
+  identity-audit report --config config/config.yaml --json
+
+
+9. EXECUÇÃO DO MONITORAMENTO
+--------------------------------------------------------------------
+Após validação e verificação de saúde:
+
+Comando:
+  identity-audit run --config config/config.yaml
+
+Durante a execução:
+- A ferramenta opera em READ-ONLY
+- Eventos são analisados em tempo quase real
+- Alertas são exibidos no terminal
+- Eventos estruturados podem ser enviados para SIEM
+
+Para encerrar:
+  Pressione CTRL + C
+
+A ferramenta realizará shutdown gracioso.
+
+
+10. INTERPRETAÇÃO DOS ALERTAS
+--------------------------------------------------------------------
+Os alertas seguem níveis de severidade:
+
+- LOW       -> Evento informativo
+- HIGH      -> Evento suspeito
+- CRITICAL  -> Elevação de privilégio ou risco alto
+
+Cada alerta inclui:
+- Timestamp UTC
+- Severidade
+- Motivos do risco
+
+
+11. BOAS PRÁTICAS DE PRODUÇÃO
+--------------------------------------------------------------------
+- Sempre executar validate antes de run
+- Monitorar permissões de logs após updates do sistema
+- Integrar saída JSON a um SIEM
+- Executar em hosts estratégicos
+- Não executar como root sem necessidade
+
+
+12. SEGURANÇA E CONFIANÇA
+--------------------------------------------------------------------
+O identity-audit foi projetado para:
+
+- Falhar com segurança
+- Nunca assumir comportamento implícito
+- Nunca operar sem configuração explícita
+- Nunca esconder erros
+
+Se a ferramenta não puder confiar nos dados,
+ela informará o operador e poderá interromper a execução.
+
+
+13. SUPORTE OPERACIONAL
+--------------------------------------------------------------------
+Em caso de falha:
+
+1. Execute:
+     identity-audit report --config config/config.yaml
+2. Corrija as falhas indicadas
+3. Execute novamente:
+     identity-audit validate --config config/config.yaml
+4. Retorne ao modo run
+
+====================================================================
+FIM DO GUIA
+====================================================================
